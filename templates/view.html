@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>View Events</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+  <h1>All Events</h1>
+  <div class="header-right">
+    <!-- Back button to return to index -->
+    <a href="{{ url_for('index') }}" class="back-btn button">Back</a>
+    <!-- Dark mode toggle -->
+    <button id="dark-mode-toggle" class="dark-btn button">Dark Mode</button>
+  </div>
+</header>
+
+<div class="container">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul>
+        {% for category, message in messages %}
+          <li style="color: {% if category == 'error' %}#ff4c4c{% elif category == 'success' %}#a3ff33{% elif category == 'warning' %}#ffd633{% else %}#ccc{% endif %};">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Filter Form -->
+  <form method="GET" action="{{ url_for('view_events') }}" class="filter-form">
+    <label for="filter">Filter Events:</label>
+    <select name="filter" id="filter">
+        <option value="all" {% if selected_filter == 'all' %}selected{% endif %}>All Events</option>
+        <option value="upcoming" {% if selected_filter == 'upcoming' %}selected{% endif %}>Upcoming Events</option>
+        <option value="past" {% if selected_filter == 'past' %}selected{% endif %}>Past Events</option>
+    </select>
+    <button type="submit" class="filter-btn button">Apply Filter</button>
+  </form>
+
+  {% if events %}
+  <div class="event-grid">
+    {% for event in events %}
+    <div class="event-card">
+      <h3>{{ event.title }}</h3>
+      <p class="date">{{ event.date.strftime('%Y-%m-%d') }}</p>
+      <p class="desc">{{ event.description }}</p>
+
+      {% if current_user.is_authenticated %}
+      <div class="buttons">
+        <a href="{{ url_for('edit_event', event_id=event.id) }}" class="edit-btn button">Edit</a>
+        <a href="{{ url_for('delete_event', event_id=event.id) }}" class="delete-btn button" onclick="return confirm('Are you sure you want to delete this event?');">Delete</a>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <p class="no-event">No events found.</p>
+  {% endif %}
+
+</div>
+
+<footer>
+  &copy; {{ current_year }} Event Manager
+</footer>
+
+<script>
+  // Dark mode toggle
+  const darkBtn = document.getElementById('dark-mode-toggle');
+  darkBtn.addEventListener('click', () => {
+    document.body.classList.toggle('dark-mode');
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Event Manager</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+  <h1>Upcoming Events</h1>
+  <div class="header-right">
+    {% if current_user.is_authenticated %}
+      <span>Logged in as <strong>{{ current_user.username }}</strong></span>
+      <a href="{{ url_for('logout') }}" class="logout-btn button">Logout</a>
+      <a href="{{ url_for('view_events') }}" class="view-btn button">View Events</a>
+    {% else %}
+      <a href="{{ url_for('login') }}" class="login-btn button">Login</a>
+      <a href="{{ url_for('register') }}" class="register-btn button">Register</a>
+    {% endif %}
+    <button id="dark-mode-toggle" class="dark-btn button">Dark Mode</button>
+  </div>
+</header>
+
+<div class="container">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul>
+        {% for category, message in messages %}
+          <li style="color: {% if category == 'error' %}#ff4c4c{% elif category == 'success' %}#a3ff33{% elif category == 'warning' %}#ffd633{% else %}#ccc{% endif %};">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  {% if current_user.is_authenticated %}
+  <form class="event-form" action="{{ url_for('add_event') }}" method="POST">
+    <input type="text" name="title" placeholder="Event Title" required />
+    <input type="date" name="date" required />
+    <textarea name="description" placeholder="Description" required></textarea>
+    <button class="add-btn button" type="submit">Add Event</button>
+  </form>
+  {% else %}
+    <p class="no-event">Please log in to add or edit events.</p>
+  {% endif %}
+
+</div>
+
+<footer>
+  &copy; {{ current_year }} Event Manager
+</footer>
+
+<script>
+  const darkBtn = document.getElementById('dark-mode-toggle');
+  darkBtn.addEventListener('click', () => {
+    document.body.classList.toggle('dark-mode');
+  });
+</script>
+
+</body>
+</html>

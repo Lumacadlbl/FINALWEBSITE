@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+  <h1>Login</h1>
+</header>
+
+<div class="container">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul>
+        {% for category, message in messages %}
+          <li style="color: {% if category == 'error' %}#ff4c4c{% elif category == 'success' %}#a3ff33{% elif category == 'warning' %}#ffd633{% else %}#ccc{% endif %};">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <form class="event-form" action="{{ url_for('login') }}" method="POST">
+    <input type="text" name="username" placeholder="Username" required autofocus />
+    <input type="password" name="password" placeholder="Password" required />
+    <button class="add-btn" type="submit">Login</button>
+  </form>
+
+  <p>Don't have an account? <a href="{{ url_for('register') }}" style="color:#ffcc33;">Register here</a></p>
+  <p><a href="{{ url_for('index') }}" class="back-btn">Back to Events</a></p>
+</div>
+
+<footer>
+  &copy; {{ current_year }} Event Manager
+</footer>
+
+</body>
+</html>
